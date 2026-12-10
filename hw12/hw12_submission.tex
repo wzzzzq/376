@@ -1,0 +1,435 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fancyhdr}
+\usepackage{enumerate}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\hwnum}{12}
+
+% page header, same as the posted solutions
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{EECS 376: Foundations of Computer Science\\University of Michigan, Fall 2026}
+\rhead{\vspace{\baselineskip}Solutions to Homework \hwnum}
+\cfoot{\thepage}
+\setlength{\headheight}{28pt}
+
+% pseudocode labels
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+% notation
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\lp}{\leq_p}
+\newcommand{\cproblem}[1]{\textsc{#1}}
+\renewcommand{\P}{\textsf{P}}
+\newcommand{\NP}{\textsf{NP}}
+\newcommand{\SAT}{\cproblem{SAT}}
+\newcommand{\SSUM}{\cproblem{Subset-Sum}}
+\newcommand{\KNAPSACK}{\cproblem{Knapsack}}
+\newcommand{\MaxCut}{\textsf{MAX-CUT}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\Ex}{\mathrm{E}}
+\newcommand{\algo}[1]{\textsc{#1}}
+
+% one part per page for Gradescope
+\newcommand{\qpage}[1]{\clearpage\noindent\textbf{\large #1}\par\medskip}
+\newcommand{\Z}{\mathbb{Z}}
+
+\begin{document}
+
+\noindent\textbf{\large Q0 Before you start; before you submit}\par\medskip
+
+I did not collaborate with anyone on this homework.
+
+%======================================================================
+\qpage{Q1 Self assessment}
+
+I picked HW11 Question 2(a), the fingerprinting question.
+My final answer (the bad primes are $11$ and $13$) matches the posted solution, but I described the protocol wrong.
+Here is what I turned in:
+
+\begin{center}
+  \includegraphics[width=0.8\linewidth]{hw11_q2a.png}
+\end{center}
+
+The problem is the sentence about which primes Alice picks from.
+I wrote that she picks a prime ``up to $n^2 = 100$,'' but in the protocol from lecture (and in the posted solution) she picks a uniformly random prime among the \emph{first $10n$ primes}, which for $n = 10$ means the first $100$ primes, not the primes below $100$.
+These are very different sets: there are only $25$ primes below $100$, while the $100$-th prime is $541$.
+So my check ``both are in the range $\set{2, \ldots, 100}$'' was checking the wrong thing.
+It did not change the answer here, but with my version of the protocol the chance of a false positive would be $2/25 = 8\%$ instead of $2/100 = 2\%$, so it is a real mistake about how the protocol works.
+
+To fix it, I would state the protocol correctly: Alice picks $p$ uniformly at random from the first $10n = 100$ primes and sends $(p, x \bmod p)$.
+Then I would justify that the bad primes can actually be chosen by noting that $11$ and $13$ are the $5$th and $6$th primes, so they are among the first $100$.
+I could also add that this means the protocol wrongly accepts these two strings with probability exactly $2/100$.
+
+%======================================================================
+\qpage{Q2.1 Short-answer potpourri (a)}
+
+I claim $2$ is a generator of $\Z_{13}^*$.
+Computing the powers of $2$ modulo $13$, each time doubling the previous one and reducing:
+\begin{align*}
+  2^1 &= 2, & 2^2 &= 4, & 2^3 &= 8, & 2^4 &= 16 \equiv 3, \\
+  2^5 &\equiv 6, & 2^6 &\equiv 12, & 2^7 &\equiv 24 \equiv 11, & 2^8 &\equiv 22 \equiv 9, \\
+  2^9 &\equiv 18 \equiv 5, & 2^{10} &\equiv 10, & 2^{11} &\equiv 20 \equiv 7, & 2^{12} &\equiv 14 \equiv 1.
+\end{align*}
+The values $2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1$ are all $12$ elements of $\Z_{13}^* = \set{1, \ldots, 12}$, so $2$ is a generator.
+Also $2^{13} \equiv 2$, so the list $2^1, \ldots, 2^{13}$ in the definition is still exactly $\Z_{13}^*$.
+
+Three elements that are not generators are $1$, $12$, and $3$:
+\begin{itemize}
+  \item $1^k = 1$ for every $k$, so the powers of $1$ only give $\set{1}$.
+  \item $12 \equiv -1 \pmod{13}$, so $12^k \equiv (-1)^k$ alternates between $12$ and $1$, giving only $\set{1, 12}$.
+  \item $3^1 = 3$, $3^2 = 9$, $3^3 = 27 = 2 \cdot 13 + 1 \equiv 1$. After that the powers repeat with period $3$ ($3^{k+3} \equiv 3^k$), so the powers of $3$ only give $\set{1, 3, 9}$.
+\end{itemize}
+None of these sets is all of $\Z_{13}^*$, so $1$, $12$, and $3$ are not generators.
+
+%======================================================================
+\qpage{Q2.2 Short-answer potpourri (b)}
+
+We need $5^{303} \bmod 77$, since the day number is the number of days after day $0$, reduced mod $77$.
+
+The theorem from lecture: if $n = pq$ for distinct primes $p, q$ and $\gcd(a, n) = 1$, then $a^{(p-1)(q-1)} \equiv 1 \pmod n$.
+Here $77 = 7 \cdot 11$, so $(p-1)(q-1) = 6 \cdot 10 = 60$, and $\gcd(5, 77) = 1$ because $5$ is a prime that divides neither $7$ nor $11$.
+So $5^{60} \equiv 1 \pmod{77}$.
+
+Since $303 = 5 \cdot 60 + 3$,
+\[
+  5^{303} = \left(5^{60}\right)^5 \cdot 5^3 \equiv 1^5 \cdot 125 \equiv 125 - 77 = 48 \pmod{77}.
+\]
+So the Phoenix returns on day $48$ of the year.
+
+%======================================================================
+\qpage{Q2.3 Short-answer potpourri (c)}
+
+Days of the week repeat every $7$ days, so we need $376^{203376} \bmod 7$.
+
+First reduce the base: $376 = 7 \cdot 53 + 5$, so $376 \equiv 5 \pmod 7$, and $376^{203376} \equiv 5^{203376} \pmod 7$.
+
+By Fermat's Little Theorem, since $7$ is prime and $7 \nmid 5$, we have $5^6 \equiv 1 \pmod 7$.
+So we only need the exponent mod $6$.
+$203376$ is even, and its digit sum is $2 + 0 + 3 + 3 + 7 + 6 = 21$, which is divisible by $3$, so $203376$ is divisible by $3$.
+Hence $6 \mid 203376$; write $203376 = 6k$ (in fact $k = 33896$). Then
+\[
+  376^{203376} \equiv 5^{6k} = \left(5^6\right)^k \equiv 1^k = 1 \pmod 7.
+\]
+So $376^{203376}$ days after a Friday is the same day of the week as $1$ day after a Friday, which is a Saturday.
+
+%======================================================================
+\qpage{Q3.1 Diffie--Hellman (a)}
+
+Alice sends $x = g^a \bmod p = 5^{15} \bmod 17$.
+By repeated squaring mod $17$, using negatives to keep the numbers small:
+\begin{align*}
+  5^2 &= 25 \equiv 8, \\
+  5^4 &\equiv 8^2 = 64 = 3 \cdot 17 + 13 \equiv 13 \equiv -4, \\
+  5^8 &\equiv (-4)^2 = 16 \equiv -1.
+\end{align*}
+Since $15 = 8 + 4 + 2 + 1$,
+\[
+  5^{15} = 5^8 \cdot 5^4 \cdot 5^2 \cdot 5^1 \equiv (-1)(-4)(8)(5) = 160 = 9 \cdot 17 + 7 \equiv 7 \pmod{17}.
+\]
+So Alice provides $x = 7$ to Bob.
+
+%======================================================================
+\qpage{Q3.2 Diffie--Hellman (b)}
+
+Bob sends $y = g^b \bmod p = 5^5 \bmod 17$.
+Using the powers from part (a), $5 = 4 + 1$ and $5^4 \equiv -4$, so
+\[
+  5^5 = 5^4 \cdot 5 \equiv (-4)(5) = -20 \equiv -20 + 34 = 14 \pmod{17}.
+\]
+So Bob provides $y = 14$ to Alice.
+
+%======================================================================
+\qpage{Q3.3 Diffie--Hellman (c)}
+
+Alice computes $y^a \bmod p = 14^{15} \bmod 17$ and Bob computes $x^b \bmod p = 7^5 \bmod 17$. Both equal $g^{ab} = 5^{75} \bmod 17$.
+
+Bob's side: $7^2 = 49 = 2 \cdot 17 + 15 \equiv -2$, $7^4 \equiv (-2)^2 = 4$, so
+\[
+  7^5 = 7^4 \cdot 7 \equiv 4 \cdot 7 = 28 \equiv 11 \pmod{17}.
+\]
+
+Alice's side: $14 \equiv -3 \pmod{17}$, and
+$(-3)^2 = 9$, $(-3)^4 = 81 = 4 \cdot 17 + 13 \equiv -4$, $(-3)^8 \equiv 16 \equiv -1$. With $15 = 8 + 4 + 2 + 1$,
+\[
+  14^{15} \equiv (-3)^8 (-3)^4 (-3)^2 (-3) \equiv (-1)(-4)(9)(-3) = -108 \equiv -108 + 7 \cdot 17 = 11 \pmod{17}.
+\]
+
+Both get the same value, so the shared secret is $11$.
+
+%======================================================================
+\qpage{Q4.1 Using Diffie--Hellman for public key encryption (a)}
+
+Assume the message is encoded as an element $m \in \Z_p^* = \set{1, \ldots, p-1}$ (a long message can be split into blocks).
+
+To encrypt $m$ to Alice with public key $x = g^a \bmod p$, the sender does the other side of DH:
+\begin{enumerate}
+  \item Choose a fresh secret $b \in \Z_p^*$ uniformly at random.
+  \item Compute $y = g^b \bmod p$ and the shared key $k = x^b \bmod p$ $(= g^{ab} \bmod p)$.
+  \item Compute $c = m \cdot k \bmod p$, and send the ciphertext $(y, c)$ to Alice.
+\end{enumerate}
+
+To decrypt $(y, c)$, Alice uses her secret $a$:
+\begin{enumerate}
+  \item Compute $k = y^a \bmod p$. This is the same $k$, since $y^a = g^{ba} = g^{ab} = x^b \pmod p$.
+  \item Compute $k^{-1} \bmod p$ with the extended Euclidean algorithm. The inverse exists because $k$ is a power of $g$, so $k \in \Z_p^*$, i.e., $\gcd(k, p) = 1$.
+  \item Output $c \cdot k^{-1} \bmod p = m \cdot k \cdot k^{-1} \bmod p = m$.
+\end{enumerate}
+Everything here is efficient: fast modular exponentiation and the extended Euclidean algorithm take a number of steps polynomial in the bit length of $p$, and the rest is a couple of multiplications mod $p$.
+
+Why this is plausibly secure: an eavesdropper sees $p, g, x = g^a, y = g^b$, and $c$.
+The pair $(x, y)$ is exactly the transcript of a DH exchange, so if DH is secure, the eavesdropper cannot figure out the shared key $k = g^{ab}$; it looks like a random element of $\Z_p^*$ to them.
+And if $k$ were truly uniform in $\Z_p^*$, then $c = m \cdot k$ would also be uniform in $\Z_p^*$ no matter what $m$ is (multiplying by $m$ is a bijection of $\Z_p^*$), so $c$ acts like a one-time pad and tells them nothing about $m$.
+Only Alice, who knows $a$, can recompute $k$ from $y$ and undo the multiplication.
+
+%======================================================================
+\qpage{Q4.2 Using Diffie--Hellman for public key encryption (b)}
+
+The DH-style scheme is randomized: every encryption picks a fresh random exponent $b$.
+So if the same message $m$ is encrypted twice, the sender uses two independent exponents $b_1, b_2$, and the ciphertexts are $(g^{b_1}, m g^{a b_1})$ and $(g^{b_2}, m g^{a b_2})$.
+
+Since $g$ is a generator, $b \mapsto g^b \bmod p$ is a bijection from $\set{1, \ldots, p-1}$ to $\Z_p^*$, so the first components are equal only if $b_1 = b_2$, which happens with probability only $1/(p-1)$, which is tiny for a huge $p$.
+So two encryptions of the same message almost always look completely different, and an eavesdropper cannot tell that a message was repeated just by comparing ciphertexts.
+Also, for any fixed $m$, the ciphertext $(y, c)$ has $y$ uniform in $\Z_p^*$, so encryptions of the same message and of different messages look alike, and frequency analysis on the ciphertexts does not work either.
+
+%======================================================================
+\qpage{Q5.1 Welcome to the EIA! (a)}
+
+I wrote a short Python script that applies every possible shift $k = 0, 1, \ldots, 25$ to the ciphertext (shifting each letter forward by $k$ positions in the alphabet, wrapping around, keeping case and leaving spaces and punctuation alone) and printed the first few words for each $k$.
+Only $k = 9$ gave English: the first words became ``Professor Upsilon here PERIOD''.
+A good hint is also that the word \texttt{GVIZFU} shows up four times in all caps, which looked like it should be ``PERIOD''; $\texttt{G} \to \texttt{P}$ is a shift of $9$, and the same shift works for every other letter.
+
+So the key is: the message was encrypted by shifting each letter forward by $17$ (equivalently, back by $9$), and we decrypt by shifting each letter forward by $9$ (e.g., $\texttt{G} \to \texttt{P}$, $\texttt{z} \to \texttt{i}$).
+The decrypted message is:
+
+\begin{quote}
+``Professor Upsilon here PERIOD That lamb foiled my plans once again PERIOD I do not understand why they will not let me lead EECS students astray in peace QUESTION Leave your message for me at Pizza House PERIOD I will pick it up next week and bring you the money PERIOD
+
+Nice job blaming the two hundred three staff by the way OVER''
+\end{quote}
+
+So Suspect $X$ is Professor Upsilon, and the location of interest is Pizza House.
+
+%======================================================================
+\qpage{Q5.2 Welcome to the EIA! (b)}
+
+Suspect $X$ receives $z = g^c \bmod p$ and thinks it came from $Y$.
+Following the protocol, $X$ raises it to its own secret $a$:
+\[
+  K_X = z^a \bmod p = (g^c)^a \bmod p = g^{ac} \bmod p.
+\]
+Similarly, $Y$ receives $z$ and raises it to its secret $b$:
+\[
+  K_Y = z^b \bmod p = (g^c)^b \bmod p = g^{bc} \bmod p.
+\]
+In general $K_X \neq K_Y$, but I can compute both of them: I intercepted $x = g^a$ and $y = g^b$ and I know $c$, so
+\[
+  K_X = x^c \bmod p = g^{ac} \bmod p, \qquad K_Y = y^c \bmod p = g^{bc} \bmod p.
+\]
+
+%======================================================================
+\qpage{Q5.3 Welcome to the EIA! (c)}
+
+From part (b), I know both keys: $K_X = x^c \bmod p$ (the key $X$ uses) and $K_Y = y^c \bmod p$ (the key $Y$ uses).
+Let $\mathrm{Enc}_K$ and $\mathrm{Dec}_K$ be their encryption scheme, which I know.
+I keep sitting in the middle and never let a ciphertext go through unchanged.
+
+When $X$ sends a ciphertext $C$ to $Y$, $X$ encrypted it with $K_X$, so $C = \mathrm{Enc}_{K_X}(m)$.
+\begin{itemize}
+  \item I intercept $C$ and decrypt it myself: $m = \mathrm{Dec}_{K_X}(C)$. So I can read every message from $X$.
+  \item I then compute $C' = \mathrm{Enc}_{K_Y}(m)$ and forward $C'$ to $Y$ in place of $C$.
+  \item $Y$ decrypts with its key: $\mathrm{Dec}_{K_Y}(C') = m$, which is exactly the message $X$ meant to send.
+\end{itemize}
+Messages from $Y$ to $X$ are handled the same way with the keys swapped: decrypt with $K_Y$, read $m$, re-encrypt with $K_X$, forward.
+
+This avoids detection because each suspect only ever sees ciphertexts that decrypt correctly under the key they computed, and they get exactly the messages the other one sent.
+From their point of view everything works as if they had a real shared key.
+They also have no way to notice the swap in the key exchange: the values they received are just numbers $g^c \bmod p$, which look the same as an honest $g^b$ or $g^a$ (the protocol has no authentication).
+I have to re-encrypt instead of just forwarding $C$, because $Y$ would decrypt $C$ with $K_Y \neq K_X$ and get garbage, which would give me away.
+
+%======================================================================
+\qpage{Q6.1 RSA Signatures (a)}
+
+First factor $n = 55$ by brute force: $2 \nmid 55$, $3 \nmid 55$, $5 \mid 55$, so $n = 5 \cdot 11$.
+Then $\varphi(n) = (5-1)(11-1) = 40$, and $d$ is the inverse of $e = 7$ modulo $40$.
+
+Running $\textsc{ExtendedEuclid}(40, 7)$, the recursive calls go down as:
+\begin{align*}
+  (40, 7)&: & 40 &= 5 \cdot 7 + 5, & q &= 5, \\
+  (7, 5)&: & 7 &= 1 \cdot 5 + 2, & q &= 1, \\
+  (5, 2)&: & 5 &= 2 \cdot 2 + 1, & q &= 2, \\
+  (2, 1)&: & 2 &= 2 \cdot 1 + 0, & q &= 2, \\
+  (1, 0)&: & &\text{base case, returns } (1, 1, 0).
+\end{align*}
+Coming back up with $a = b'$ and $b = a' - b' q$:
+\begin{align*}
+  (2, 1)&: & a &= 0, & b &= 1 - 0 \cdot 2 = 1, & &\text{returns } (1, 0, 1), & 0 \cdot 2 + 1 \cdot 1 &= 1, \\
+  (5, 2)&: & a &= 1, & b &= 0 - 1 \cdot 2 = -2, & &\text{returns } (1, 1, -2), & 5 - 4 &= 1, \\
+  (7, 5)&: & a &= -2, & b &= 1 - (-2) \cdot 1 = 3, & &\text{returns } (1, -2, 3), & -14 + 15 &= 1, \\
+  (40, 7)&: & a &= 3, & b &= -2 - 3 \cdot 5 = -17, & &\text{returns } (1, 3, -17), & 120 - 119 &= 1.
+\end{align*}
+So $3 \cdot 40 + (-17) \cdot 7 = 1$, which means $7 \cdot (-17) \equiv 1 \pmod{40}$.
+Therefore $d \equiv -17 \equiv 23 \pmod{40}$, so $d = 23$.
+
+Check: $7 \cdot 23 = 161 = 4 \cdot 40 + 1 \equiv 1 \pmod{40}$.
+
+%======================================================================
+\qpage{Q6.2 RSA Signatures (b)}
+
+The signature is $s = 3^{23} \bmod 55$.
+In binary, $23 = 10111_2 = 16 + 4 + 2 + 1$.
+Repeated squaring mod $55$:
+\begin{align*}
+  3^1 &= 3, \\
+  3^2 &= 9, \\
+  3^4 &= 9^2 = 81 \equiv 81 - 55 = 26, \\
+  3^8 &\equiv 26^2 = 676 = 12 \cdot 55 + 16 \equiv 16, \\
+  3^{16} &\equiv 16^2 = 256 = 4 \cdot 55 + 36 \equiv 36 \equiv -19.
+\end{align*}
+Multiplying the powers for the $1$ bits ($16, 4, 2, 1$), reducing after each step:
+\begin{align*}
+  3^{16} \cdot 3^4 &\equiv (-19)(26) = -494 \equiv -494 + 9 \cdot 55 = 1, \\
+  1 \cdot 3^2 &= 9, \\
+  9 \cdot 3^1 &= 27.
+\end{align*}
+So $s = 3^{23} \bmod 55 = 27$.
+
+%======================================================================
+\qpage{Q6.3 RSA Signatures (c)}
+
+Bob checks whether $s^e \equiv H(m) \pmod n$, i.e., whether $27^7 \equiv 3 \pmod{55}$, using only the public $n = 55$ and $e = 7$.
+In binary, $7 = 111_2 = 4 + 2 + 1$. Repeated squaring mod $55$:
+\begin{align*}
+  27^1 &= 27, \\
+  27^2 &= 729 = 13 \cdot 55 + 14 \equiv 14, \\
+  27^4 &\equiv 14^2 = 196 = 3 \cdot 55 + 31 \equiv 31 \equiv -24.
+\end{align*}
+Multiplying:
+\begin{align*}
+  27^4 \cdot 27^2 &\equiv (-24)(14) = -336 \equiv -336 + 7 \cdot 55 = 49 \equiv -6, \\
+  (-6) \cdot 27^1 &= -162 \equiv -162 + 3 \cdot 55 = 3.
+\end{align*}
+So $s^e = 27^7 \equiv 3 = H(m) \pmod{55}$, and the signature verifies.
+
+%======================================================================
+\qpage{Q6.4 RSA Signatures (d)}
+
+Let $k \geq 1000$ be the number of bits of $n$.
+
+The extended Euclidean algorithm is feasible.
+Each two steps at least halve the larger argument, so it makes $O(k)$ recursive calls, each doing arithmetic on $k$-bit numbers, which is polynomial in $k$.
+For $k = 1000$ that is a few thousand steps.
+
+Fast modular exponentiation is feasible.
+Computing $a^b \bmod n$ takes $O(\log b)$ squarings and multiplications of $k$-bit numbers, always reducing mod $n$ so the numbers stay $k$ bits long. For exponents below $n$ that is $O(k)$ multiplications, again polynomial in $k$.
+
+Brute-force factoring is infeasible.
+To find a factor of $n = pq$ by trial division we may have to try every candidate up to $\sqrt{n}$, and for an RSA modulus the primes are both about $\sqrt{n} \geq 2^{500}$, so this is about $2^{500}$ divisions, which is exponential in $k$.
+Even a supercomputer doing $10^{18} \approx 2^{60}$ divisions per second would need about $2^{440}$ seconds, while the age of the universe is less than $2^{60}$ seconds.
+
+%======================================================================
+\qpage{Q7.1 Zero-knowledge graph coloring (a) (not graded)}
+
+Let $\chi$ be the valid 5-coloring the prover starts with, and let $\pi$ be the random shuffling of the colors, which is a bijection from $\set{R, W, B, G, Y}$ to itself.
+The prover covers the coloring $\pi \circ \chi$, which only uses the five valid colors.
+
+Take any edge $(u, v) \in E$ that the verifier might pick.
+Since $\chi$ is valid, $\chi(u) \neq \chi(v)$, and since $\pi$ is one-to-one, $\pi(\chi(u)) \neq \pi(\chi(v))$.
+So the uncovered vertices $u$ and $v$ always have two different valid colors, and the verifier accepts.
+This holds for every edge and every shuffling, so the verifier accepts with probability $1$.
+
+%======================================================================
+\qpage{Q7.2 Zero-knowledge graph coloring (b) (not graded)}
+
+Let $m = \abs{E} \geq 1$. I claim the prover fools the verifier with probability at most $1 - \frac{1}{m}$.
+
+Whatever the prover does, it first commits to something under the covers: some assignment of a color (or other value) to each vertex, before seeing the challenge.
+Call an edge $(u, v)$ bad if $u$ and $v$ do not have two different valid colors under this assignment.
+
+There must be at least one bad edge.
+Otherwise every vertex that touches an edge has a valid color and every edge has differently colored endpoints; giving any vertex with no edges the color $R$ would then be a valid 5-coloring of $G$, which does not exist.
+
+The verifier accepts only if the edge it picks is not bad.
+The covers are fixed before the challenge, and the edge is chosen uniformly from the $m$ edges, so the bad edge is picked with probability at least $\frac{1}{m}$.
+So
+\[
+  \Pr[\text{verifier accepts}] \leq 1 - \frac{1}{m} = 1 - \frac{1}{\abs{E}}.
+\]
+
+%======================================================================
+\qpage{Q7.3 Zero-knowledge graph coloring (c) (not graded)}
+
+All the verifier ever sees is the graph with covered vertices and the two colors on the edge it picked.
+Because the prover uses a fresh uniformly random shuffling $\pi$ of the five colors, and $u$, $v$ have different colors $\chi(u) \neq \chi(v)$, the revealed pair $(\pi(\chi(u)), \pi(\chi(v)))$ is a uniformly random ordered pair of distinct colors, no matter what the coloring is.
+So the verifier could produce exactly the same view by itself (pick an edge, pick two random distinct colors), without knowing any coloring, which means it learns nothing beyond the fact that $G$ is 5-colorable.
+
+%======================================================================
+\qpage{Q8.1 (Optional extra credit) Zero-Knowledge Party Planning (a)}
+
+Number the tables $1, \ldots, 47$ and the seats at each round table $0, 1, \ldots, 7$ going clockwise, so two seats at the same table are next to each other iff their numbers differ by $\pm 1 \pmod 8$.
+A seating plan is a bijection from the $376$ guests to the $376 = 47 \cdot 8$ pairs (table, seat).
+I have a plan that satisfies all $T$ constraints. One round of the protocol is:
+
+First I shuffle the plan. I pick, fresh and independently each round:
+\begin{itemize}
+  \item a uniformly random relabeling $\sigma$ of the $47$ table numbers (a permutation of $\set{1, \ldots, 47}$);
+  \item for each table $t$, a uniformly random rotation $r_t \in \set{0, \ldots, 7}$ and a uniformly random reflection $f_t \in \set{+1, -1}$.
+\end{itemize}
+A guest at (table $t$, seat $s$) in my plan is moved to (table $\sigma(t)$, seat $f_t \cdot s + r_t \bmod 8$).
+Moving people around a round table by a rotation and/or a flip keeps the same neighbors, and relabeling tables keeps who sits together.
+
+Next I commit to the shuffled plan. For each guest I put out a card with their name on the front. On the card there are two separate opaque post-its: one covering the guest's new table number, and one covering the guest's new seat number. I lay out all $376$ cards.
+
+Then the guests (the verifier) pick one of the following $T + 1$ challenges uniformly at random: one of the $T$ constraints, or a ``plan check''.
+
+Finally I reveal according to the challenge:
+\begin{itemize}
+  \item \emph{Friends} $(g, h)$: I uncover only the table post-its of $g$ and $h$. They check that the tables are equal.
+  \item \emph{Separate} $(g, h)$: I uncover only the table post-its of $g$ and $h$. They check that the tables are different.
+  \item \emph{Inseparable} $(g, h)$: I uncover the table and seat post-its of $g$ and $h$. They check that the tables are equal and the seats differ by $\pm 1 \pmod 8$.
+  \item \emph{Plan check}: the guests collect all $376$ cards, tear off the name part (or turn the cards so names are hidden), and shuffle the cards themselves. Then all post-its are uncovered. They check that every pair (table $t$, seat $s$) with $1 \leq t \leq 47$, $0 \leq s \leq 7$ appears on exactly one card.
+\end{itemize}
+The guests accept the round if the check passes. We repeat the round $k(T + 1)$ times with fresh shuffles, and the guests are convinced if every round passes.
+
+%======================================================================
+\qpage{Q8.2 (Optional extra credit) Zero-Knowledge Party Planning (b)}
+
+Completeness: suppose my plan satisfies every constraint.
+After the shuffle the plan is still a bijection onto all (table, seat) pairs, since $\sigma$ is a permutation of tables and $s \mapsto f_t s + r_t \bmod 8$ is a permutation of the seats at each table; so the plan check passes.
+Two guests are at the same table after the shuffle iff they were before (since $\sigma$ is one-to-one), so every friends and separate check passes.
+If $g, h$ are inseparable, they were at the same table $t$ with seats $s, s \pm 1$; afterwards they are at table $\sigma(t)$ with seats $f_t s + r_t$ and $f_t s + r_t \pm f_t$, which still differ by $\pm 1 \pmod 8$. So every inseparable check passes.
+Hence every round passes with probability $1$.
+
+Soundness: suppose no seating plan satisfies all the constraints, and consider any round.
+The cards are fixed before the challenge is picked.
+If the cards do not describe a bijection onto all $376$ (table, seat) pairs (some pair is missing, repeated, or out of range), the plan check fails.
+Otherwise the cards describe an actual seating plan, so by assumption it violates some constraint $(g, h)$, and that constraint's check fails: friends at different tables, separate guests at the same table, or inseparable guests not at the same table in adjacent seats.
+Either way at least one of the $T + 1$ equally likely challenges fails, so a single round passes with probability at most $1 - \frac{1}{T+1}$.
+With $k(T+1)$ independent rounds, all pass with probability at most
+\[
+  \left(1 - \frac{1}{T+1}\right)^{k(T+1)} \leq e^{-k},
+\]
+using $1 - x \leq e^{-x}$; this is tiny for, say, $k = 20$.
+
+%======================================================================
+\qpage{Q8.3 (Optional extra credit) Zero-Knowledge Party Planning (c)}
+
+In each round the guests see only the result of one challenge, and with a valid plan its distribution does not depend on the plan, so they could generate it themselves:
+\begin{itemize}
+  \item Friends: a single table number shown twice. Since $\sigma$ is a uniformly random relabeling, this number is uniform in $\set{1, \ldots, 47}$.
+  \item Separate: two different table numbers, which (again by the random $\sigma$) form a uniformly random ordered pair of distinct numbers.
+  \item Inseparable: one table number, uniform as above, and two seats $s'$ and $s' \pm 1$. The random rotation makes $s'$ uniform in $\set{0, \ldots, 7}$, and the random flip makes ``$+1$'' and ``$-1$'' equally likely, so nobody learns who sits to the left of whom.
+  \item Plan check: all $376$ (table, seat) pairs, each exactly once, in an order shuffled by the guests and with the names removed. This is the same for every valid plan.
+\end{itemize}
+Friends' seat numbers are never uncovered, so their relative positions are hidden, and no single check reveals anything about guests outside that one constraint.
+Each round uses a fresh independent shuffle, so the rounds together reveal nothing either: the guests only learn that a valid plan exists.
+
+\end{document}
